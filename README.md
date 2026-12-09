@@ -6,12 +6,12 @@ This reference documents the local network protocols, HTTP REST endpoints, JSON 
 
 When a client connects to the Thor 002's 5GHz Wi-Fi hotspot, the camera acts as the network gateway at **`192.168.50.1`** and exposes four services in the client codebase:
 
-| Service | Protocol / Port | Endpoint URL | Thor 002 (`V1.2.9(T)`) Status |
-| :--- | :--- | :--- | :--- |
-| **Control & Settings API** | HTTP (`63206`) | `http://192.168.50.1:63206/v1` | **Verified (`200 OK`)** |
-| **Live Video Stream** | RTSP (`554`) | `rtsp://192.168.50.1:554/chn0/stream0` | **Verified** |
-| **Media / microSD Browser** | HTTP (`8080`) | `http://192.168.50.1:8080/` | **Verified** |
-| **Live Temperature Telemetry** | WebSocket (`63206`) | `ws://192.168.50.1:63206/v1/thermal/temp/template/data` | **Unsupported (`404 Not Found`)** |
+| Service | Protocol / Port | Endpoint URL | Thor 002 (`V1.2.9(T)`) Status | 
+| ----- | ----- | ----- | ----- | 
+| **Control & Settings API** | HTTP (`63206`) | `http://192.168.50.1:63206/v1` | **Verified (`200 OK`)** | 
+| **Live Video Stream** | RTSP (`554`) | `rtsp://192.168.50.1:554/chn0/stream0` | **Verified** | 
+| **Media / microSD Browser** | HTTP (`8080`) | `http://192.168.50.1:8080/` | **Verified** | 
+| **Live Temperature Telemetry** | WebSocket (`63206`) | `ws://192.168.50.1:63206/v1/thermal/temp/template/data` | **Unsupported (`404 Not Found`)** | 
 
 ### Transport & Formatting Rules
 
@@ -22,7 +22,7 @@ When a client connects to the Thor 002's 5GHz Wi-Fi hotspot, the camera acts as 
 
 ### Standard Response Envelopes
 
-**`BaseResponse<T>`** (returned by `GET` endpoints and `PUT /storage/snap/manual`):
+**`BaseResponse<T>`** (returned by `GET` endpoints):
 
 ```json
 {
@@ -34,13 +34,13 @@ When a client connects to the Thor 002's 5GHz Wi-Fi hotspot, the camera acts as 
 }
 ```
 
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| `Code` | `int` | HTTP-style status code (`200` = success). |
-| `Message` | `string` | Raw status message (e.g., `"msg: success"`). |
-| `Translate` | `string` | Localized/normalized status string (`"success"`). |
-| `Detail` | `string` | Optional error detail string (empty on success). |
-| `Data` | `T` | Endpoint-specific JSON object or array payload. |
+| Field | Type | Description | 
+| ----- | ----- | ----- | 
+| `Code` | `int` | HTTP-style status code (`200` = success). | 
+| `Message` | `string` | Raw status message (e.g., `"msg: success"`). | 
+| `Translate` | `string` | Localized/normalized status string (`"success"`). | 
+| `Detail` | `string` | Optional error detail string (empty on success). | 
+| `Data` | `T` | Endpoint-specific JSON object or array payload. | 
 
 **`NormalResponse`** (returned by `POST` and `PUT` mutation endpoints):
 
@@ -51,26 +51,22 @@ When a client connects to the Thor 002's 5GHz Wi-Fi hotspot, the camera acts as 
 }
 ```
 
----
-
 ## 2. Firmware `V1.2.9(T)` Endpoint Compatibility Summary
 
-Because `ThermalSmart` (`com.ir.tas`) shares its networking SDK across multiple Raytron / InfiRay / Raythink and Thermal Master camera lines, a small subset of routes defined in `Api.java` and `Constants.kt` are not compiled into the Thor 002's embedded HTTP router:
+Because `ThermalSmart` (`com.ir.tas`) shares its networking SDK across multiple Raytron / InfiRay / Raythink and Thermal Master camera lines, a subset of routes defined in `Api.java` and `Constants.kt` are not compiled into the Thor 002's embedded HTTP router:
 
 * **Active Endpoints (`200 OK` — 19 `GET` routes + write/action mutations):**
   * **System & Wi-Fi:** `/system/product/info`, `/system/local/battery`, `/system/product/language`, `/system/magic/shutdown/auto`, `/netapp/wifi/hotspot`
   * **Imaging & Fusion:** `/camera/videoin/thermal/pallete`, `/camera/videoin/mode`, `/camera/videoin/superResolution`, `/camera/videoin/fusion/ratio`, `/camera/videoin/registration`, `/camera/videoin/pip/position`, `/camera/videoin/thermal/correction`
   * **Radiometry & ROIs:** `/thermal/env/attribute`, `/thermal/env/target`, `/thermal/temp/point`, `/thermal/temp/line`, `/thermal/temp/rectangle`, `/thermal/temp/frame`, `/thermal/temp/isotherm`, `/thermal/temp/alarm/snap`
-  * **Capture:** `/storage/snap/manual`
 
 * **Unsupported Endpoints (`404 Not Found` on Thor 002 `V1.2.9(T)`):**
   * `/system/caps` (static device info is exposed via `/system/product/info` instead)
   * `/system/upgrade/status` (firmware updates on Thor 002 are performed locally via an `updatesys` folder on storage)
   * `/camera/videoin/multiple` (both `GET` and `POST` return `404`; digital zoom is handled on-device or client-side on the RTSP video stream)
   * `/thermal/temp/tempwidth/threshold` (manual temperature span/level threshold locking is omitted in Thor 002 firmware)
+  * `/storage/snap/manual` (both `PUT` and `POST` return `404`; client apps capture still frames locally from the RTSP video stream instead)
   * `ws://192.168.50.1:63206/v1/thermal/temp/template/data` (WebSocket upgrade handshake returns `404 Not Found`)
-
----
 
 ## 3. System & Device Endpoints (`/v1/system/...`)
 
@@ -206,8 +202,6 @@ curl -X POST "http://192.168.50.1:63206/v1/system/upgrade/package?reset=false&fi
 curl -s "http://192.168.50.1:63206/v1/system/upgrade/status"
 ```
 
----
-
 ## 4. Camera, Imaging & Fusion Endpoints (`/v1/camera/videoin/...`)
 
 ### `GET` / `PUT /camera/videoin/thermal/pallete`
@@ -341,8 +335,6 @@ curl -X PUT "http://192.168.50.1:63206/v1/camera/videoin/pip/position" \
   -H "Content-Type: application/json" \
   -d '{"StartPoint":{"X":0,"Y":0},"EndPoint":{"X":200,"Y":150}}'
 ```
-
----
 
 ## 5. Thermal Radiometry & ROI Endpoints (`/v1/thermal/...`)
 
@@ -590,16 +582,14 @@ curl -X PUT "http://192.168.50.1:63206/v1/thermal/temp/tempwidth/threshold" \
   -d '{"Enable":true,"TopThreshold":150,"BottomThreshold":-20}'
 ```
 
----
-
 ## 6. Capture, Storage & Wi-Fi Hotspot Endpoints
 
 ### `PUT /storage/snap/manual`
 
-Triggers an on-device radiometric still capture and returns the saved file paths (`PhotoNet`). **Verified (`200 OK`).**
+Triggers an on-device radiometric still capture and returns the saved file paths (`PhotoNet`). **Unsupported on Thor 002 `V1.2.9(T)` (`404 Not Found` on both `PUT` and `POST`).**
 
 * **Query Parameters / Body:** None
-* **Response `Data` Schema:**
+* **Expected Response `Data` Schema (Sibling `com.ir.tas` Models):**
 
 ```json
 {
@@ -609,6 +599,7 @@ Triggers an on-device radiometric still capture and returns the saved file paths
 ```
 
 ```bash
+# Trigger manual snapshot (returns 404 on Thor 002 V1.2.9(T))
 curl -X PUT "http://192.168.50.1:63206/v1/storage/snap/manual"
 ```
 
@@ -629,8 +620,6 @@ curl -X PUT "http://192.168.50.1:63206/v1/netapp/wifi/hotspot" \
   -d '{"SSID":"Thor002_Custom","Password":"newpassword123"}'
 ```
 
----
-
 ## 7. Live Temperature Telemetry (`WebSocket 63206`)
 
 * **Endpoint:** `ws://192.168.50.1:63206/v1/thermal/temp/template/data`
@@ -638,8 +627,8 @@ curl -X PUT "http://192.168.50.1:63206/v1/netapp/wifi/hotspot" \
 
 ### How to Retrieve Temperature Data on Thor 002
 
-1. **Full Per-Pixel Radiometric Data (Snapshot + HTTP Download):**
-   * Trigger a capture via `PUT http://192.168.50.1:63206/v1/storage/snap/manual` to obtain the saved `IRFile` path, then download the radiometric JPEG from `http://192.168.50.1:8080/`.
+1. **Full Per-Pixel Radiometric Data (Hardware Capture + HTTP Download):**
+   * Capture a radiometric still on the camera (via the physical shutter button), then browse and download the saved `.jpg` from `http://192.168.50.1:8080/`.
    * Thor 002 radiometric JPEGs embed the full raw 16-bit sensor matrix and calibration parameters inside custom JPEG application markers (`APP2`, `APP3`, `APP5`, and `APP9`), using `Celsius = raw / 64 - 273.15` to calculate per-pixel temperatures.
 2. **Live Visual Readouts (RTSP Stream + OSD Overlays):**
    * Enable spot meters (`POST /thermal/temp/point`) or full-frame min/max/center markers (`POST /thermal/temp/frame`), then read `rtsp://192.168.50.1:554/chn0/stream0`. The camera renders live temperatures directly onto the video frames.
@@ -648,17 +637,15 @@ curl -X PUT "http://192.168.50.1:63206/v1/netapp/wifi/hotspot" \
 
 For completeness, `TempWidthThresholdVM.java` and `AlarmVM.java` in `ThermalSmart` parse raw little-endian binary frames (`ByteString`) on models that mount this WebSocket endpoint:
 
-| Byte Offset | Length | Type | Field | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `0..7` | 8 bytes | — | *Header / Reserved* | Packet header / metadata. |
-| `8..9` | 2 bytes | `int16_le` | `highTemp` | Full-frame maximum temperature. |
-| `10..13` | 4 bytes | — | *Reserved / Coords* | Reserved / max-point coordinates. |
-| `14..15` | 2 bytes | `int16_le` | `lowTemp` | Full-frame minimum temperature. |
-| `16..21` | 6 bytes | — | *Reserved / Center* | Reserved / min-point coordinates and center telemetry. |
-| `22` | 1 byte | `int8` | `highAlarm` | High-temperature alarm flag (`1` = triggered, `0` = normal). |
-| `23` | 1 byte | `int8` | `lowAlarm` | Low-temperature alarm flag (`1` = triggered, `0` = normal). |
-
----
+| Byte Offset | Length | Type | Field | Description | 
+| ----- | ----- | ----- | ----- | ----- | 
+| `0..7` | 8 bytes | — | *Header / Reserved* | Packet header / metadata. | 
+| `8..9` | 2 bytes | `int16_le` | `highTemp` | Full-frame maximum temperature. | 
+| `10..13` | 4 bytes | — | *Reserved / Coords* | Reserved / max-point coordinates. | 
+| `14..15` | 2 bytes | `int16_le` | `lowTemp` | Full-frame minimum temperature. | 
+| `16..21` | 6 bytes | — | *Reserved / Center* | Reserved / min-point coordinates and center telemetry. | 
+| `22` | 1 byte | `int8` | `highAlarm` | High-temperature alarm flag (`1` = triggered, `0` = normal). | 
+| `23` | 1 byte | `int8` | `lowAlarm` | Low-temperature alarm flag (`1` = triggered, `0` = normal). | 
 
 ## 8. Media Server & RTSP Video Capture
 
@@ -669,13 +656,17 @@ For completeness, `TempWidthThresholdVM.java` and `AlarmVM.java` in `ThermalSmar
 curl -s "http://192.168.50.1:8080/"
 
 # Download a specific radiometric JPEG or MP4 file
-curl -O "http://192.168.50.1:8080/<PATH_FROM_INDEX_OR_SNAP_RESPONSE>"
+curl -O "http://192.168.50.1:8080/<PATH_FROM_INDEX>"
 ```
 
-### Record Live Video Stream (`RTSP 554`)
+### Capture Stills & Record Video (`RTSP 554`)
 
-No REST endpoint exists to start on-camera SD recording; capture the RTSP stream client-side using `ffmpeg`:
+Because `/storage/snap/manual` is unsupported (`404`) and no REST endpoint starts on-camera SD recording, capture stills and video client-side from the RTSP stream using `ffmpeg`:
 
 ```bash
+# Grab a single still frame from the live RTSP stream
+ffmpeg -rtsp_transport tcp -i "rtsp://192.168.50.1:554/chn0/stream0" -frames:v 1 thor_snapshot.jpg
+
+# Record the live RTSP stream to MP4
 ffmpeg -rtsp_transport tcp -i "rtsp://192.168.50.1:554/chn0/stream0" -c copy -movflags +faststart thor_recording.mp4
 ```
